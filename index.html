@@ -507,13 +507,13 @@
       lastNews: "ЦБ ВР: Ключевая ставка 21%, комиссия за переводы 0%, налог на капитал 13%."
     },
     players: {
-      "Влад": { balance: START_BALANCE, deposit: 0, credit: 0, pin: "7777", frozen: false, isAdmin: true, hasLicense: true, fine: null, cardNum: "2200 0000 0000 0001", cvc: "001" },
-      "Вячеслав": { balance: START_BALANCE, deposit: 0, credit: 0, pin: "1111", frozen: false, isAdmin: false, hasLicense: false, fine: null, cardNum: "2200 0000 0000 0002", cvc: "418" },
-      "Дмитрий": { balance: START_BALANCE, deposit: 0, credit: 0, pin: "1111", frozen: false, isAdmin: false, hasLicense: false, fine: null, cardNum: "2200 0000 0000 0003", cvc: "732" },
-      "Савелий": { balance: START_BALANCE, deposit: 0, credit: 0, pin: "1111", frozen: false, isAdmin: false, hasLicense: false, fine: null, cardNum: "2200 0000 0000 0004", cvc: "295" },
-      "Алеся": { balance: START_BALANCE, deposit: 0, credit: 0, pin: "1111", frozen: false, isAdmin: false, hasLicense: false, fine: null, cardNum: "2200 0000 0000 0005", cvc: "864" },
-      "Павел": { balance: START_BALANCE, deposit: 0, credit: 0, pin: "1111", frozen: false, isAdmin: false, hasLicense: false, fine: null, cardNum: "2200 0000 0000 0006", cvc: "509" },
-      "Никита": { balance: START_BALANCE, deposit: 0, credit: 0, pin: "1111", frozen: false, isAdmin: false, hasLicense: false, fine: null, cardNum: "2200 0000 0000 0007", cvc: "941" }
+      "Влад": { balance: START_BALANCE, deposit: 0, credit: 0, pinHash: "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4", frozen: false, isAdmin: true, hasLicense: true, fine: null, cardNum: "2200 0000 0000 0001", cvc: "001" },
+      "Вячеслав": { balance: START_BALANCE, deposit: 0, credit: 0, pinHash: "0ffe1abd1a08215353c233d6e009613e95eec4253832a761af28ff37ac5a150c", frozen: false, isAdmin: false, hasLicense: false, fine: null, cardNum: "2200 0000 0000 0002", cvc: "418" },
+      "Дмитрий": { balance: START_BALANCE, deposit: 0, credit: 0, pinHash: "0ffe1abd1a08215353c233d6e009613e95eec4253832a761af28ff37ac5a150c", frozen: false, isAdmin: false, hasLicense: false, fine: null, cardNum: "2200 0000 0000 0003", cvc: "732" },
+      "Савелий": { balance: START_BALANCE, deposit: 0, credit: 0, pinHash: "0ffe1abd1a08215353c233d6e009613e95eec4253832a761af28ff37ac5a150c", frozen: false, isAdmin: false, hasLicense: false, fine: null, cardNum: "2200 0000 0000 0004", cvc: "295" },
+      "Алеся": { balance: START_BALANCE, deposit: 0, credit: 0, pinHash: "0ffe1abd1a08215353c233d6e009613e95eec4253832a761af28ff37ac5a150c", frozen: false, isAdmin: false, hasLicense: false, fine: null, cardNum: "2200 0000 0000 0005", cvc: "864" },
+      "Павел": { balance: START_BALANCE, deposit: 0, credit: 0, pinHash: "0ffe1abd1a08215353c233d6e009613e95eec4253832a761af28ff37ac5a150c", frozen: false, isAdmin: false, hasLicense: false, fine: null, cardNum: "2200 0000 0000 0006", cvc: "509" },
+      "Никита": { balance: START_BALANCE, deposit: 0, credit: 0, pinHash: "0ffe1abd1a08215353c233d6e009613e95eec4253832a761af28ff37ac5a150c", frozen: false, isAdmin: false, hasLicense: false, fine: null, cardNum: "2200 0000 0000 0007", cvc: "941" }
     },
     creditRequests: [],
     history: [
@@ -557,7 +557,8 @@
     if (!dbData.creditRequests) dbData.creditRequests = [];
     const player = dbData.players[name];
 
-    if (player && player.pin === pin) {
+    const enteredHash = await hashPin(pin);
+    if (player && player.pinHash === enteredHash) {
       currentUser = name;
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('bankScreen').classList.remove('hidden');
@@ -993,12 +994,11 @@
   async function changeMyPin() {
     const oldPin = document.getElementById('oldPinInput').value.trim();
     const newPin = document.getElementById('newPinInput').value.trim();
-    const me = dbData.players[currentUser];
+    const oldHash = await hashPin(oldPin);
+    if (me.pinHash !== oldHash) return alert("Неверный старый ПИН-код!");
+    if (!/^\d{4,8}$/.test(newPin)) return alert("Новый ПИН должен состоять из 4-8 цифр!");
 
-    if (oldPin !== me.pin) return alert("Неверный старый ПИН-код!");
-    if (!/^\d{4,8}$/.test(newPin)) return alert("Новый ПИН должен состоять из 4–8 цифр!");
-
-    me.pin = newPin;
+    me.pinHash = await hashPin(newPin);
     document.getElementById('oldPinInput').value = '';
     document.getElementById('newPinInput').value = '';
     await fetch(`${DB_URL}/.json`, { method: 'PUT', body: JSON.stringify(dbData) });
@@ -1093,7 +1093,7 @@
   async function adminResetPin() {
     const target = document.getElementById('adminTarget').value;
     if (!confirm(`Сбросить ПИН-код игрока ${target} на 1111?`)) return;
-    dbData.players[target].pin = "1111";
+    dbData.players[target].pinHash = await hashPin("1111");
     await fetch(`${DB_URL}/.json`, { method: 'PUT', body: JSON.stringify(dbData) });
     alert(`ПИН-код игрока ${target} сброшен на 1111.`);
   }
@@ -1105,6 +1105,13 @@
     renderUI();
     alert("Экономика ВР перезапущена!");
   }
+  async function hashPin(pin) {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(String(pin));
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  const hashArray = Array.from(new Uint8Array(hashBuffer));
+  return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+}
 </script>
 </body>
 </html>
