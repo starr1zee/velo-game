@@ -215,6 +215,11 @@
   qrLib.src = 'https:' + '//' + 'cdnjs.' + 'cloudflare.com' + '/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
   document.head.appendChild(qrLib);
 </script>
+<script>
+  const qrScanLib = document.createElement('script');
+  qrScanLib.src = 'https:' + '//' + 'unpkg.' + 'com' + '/html5-qrcode@2.3.8/html5-qrcode.min.js';
+  document.head.appendChild(qrScanLib);
+</script>
 </head>
 <body>
 <div class="app">
@@ -416,7 +421,6 @@
     <h3>📲 Мой QR-код для приема ВР</h3>
     <input type="number" id="qrGenAmount" placeholder="Сумма ВР (необязательно)" inputmode="numeric" oninput="generateMyQR()">
     <div id="myQrBox" style="background: #fff; padding: 14px; border-radius: 12px; display: inline-block; margin: 10px 0;"></div>
-      <img id="myQrImg" src="" alt="QR" style="width: 190px; height: 190px; display: block;">
     </div>
     <div style="font-size: 12px; color: #8c96a6;">Покажи этот код отправителю — реквизиты и сумма подставятся сами</div>
   </div>
