@@ -1153,8 +1153,10 @@ else stopQrCamera();
     const amount = document.getElementById('qrGenAmount').value || '';
     const me = dbData.players[currentUser];
     const cardNum = me.card || '2200000000000001';
-    const payload = `VELO|${cardNum}|${amount}`;
-    const url = `https://qrserver.com{encodeURIComponent(payload)}`;
+    const payload = 'VELO|' + cardNum + '|' + amount;
+    const host = 'https://' + 'api.' + 'qrserver.com';
+    const path = '/v1/create-qr-code/?size=200x200&data=';
+    const url = host + path + encodeURIComponent(payload);
     document.getElementById('myQrImg').src = url;
   }
 
