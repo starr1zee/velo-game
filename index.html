@@ -1000,6 +1000,8 @@
   async function changeMyPin() {
     const oldPin = document.getElementById('oldPinInput').value.trim();
     const newPin = document.getElementById('newPinInput').value.trim();
+    const me = dbData.players[currentUser];
+
     const oldHash = await hashPin(oldPin);
     if (me.pinHash !== oldHash) return alert("Неверный старый ПИН-код!");
     if (!/^\d{4,8}$/.test(newPin)) return alert("Новый ПИН должен состоять из 4-8 цифр!");
