@@ -433,7 +433,7 @@
       <button class="btn-gray" onclick="stopQrCamera()">⏹ Стоп</button>
     </div>
     <label style="margin-top: 8px;">Или выбери скриншот / фото QR из галереи:</label>
-    <input type="file" id="qrFileInput" accept="image/*" onchange="scanQrFromFile(this)" style="padding: 8px; font-size: 13px;">
+    <input type="file" id="qrFileInput" accept="image/*" capture="environment" onchange="scanQrFromFile(this)" style="padding: 8px; font-size: 13px;">
   </div>
 </div>
 
