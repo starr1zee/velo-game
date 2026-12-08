@@ -534,7 +534,13 @@
     const res = await fetch(`${DB_URL}/.json`);
     const data = await res.json();
     if (!data || !data.players || !data.settings) {
-      await fetch(`${DB_URL}/.json`, { method: 'PUT', body: JSON.stringify(DEFAULT_STATE) });
+      const freshState = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      const hash7777 = await hashPin("7777");
+      const hash1111 = await hashPin("1111");
+      for (let name in freshState.players) {
+        freshState.players[name].pinHash = (name === "Влад") ? hash7777 : hash1111;
+      }
+      await fetch(`${DB_URL}/.json`, { method: 'PUT', body: JSON.stringify(freshState) });
     }
   }
 
