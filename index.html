@@ -370,6 +370,9 @@
       <div class="card">
         <h3>📈 Накопительный вклад <span class="badge-rate" id="depBadge">19% за цикл</span></h3>
         <p style="font-size: 13px; color: #8c96a6; margin-top: 0;">Доход начисляется при закрытии расчетного цикла ЦБ ВР.</p>
+        <div style="background: #242832; padding: 10px; border-radius: 10px; margin-bottom: 10px; font-size: 14px;">
+  Сейчас на вкладе: <strong style="color: #3498db;" id="prodDepositVal">0 ВР</strong>
+</div>
         <input type="number" id="depositInput" placeholder="Сумма в ВР" inputmode="numeric">
         <div class="row">
           <button class="btn-blue" onclick="manageDeposit('add')">Пополнить</button>
@@ -382,6 +385,9 @@
         <p style="font-size: 13px; color: #8c96a6; margin-top: 0;">
           Лимит: до <strong>150 000 ВР</strong>. До <strong>30 000 ВР</strong> при хорошем балансе одобряет робот, крупные заявки рассматривает Председатель ЦБ ВР.
         </p>
+        <div style="background: #242832; padding: 10px; border-radius: 10px; margin-bottom: 10px; font-size: 14px;">
+  Текущий долг: <strong style="color: #3498db;" id="prodCreditVal">0 ВР</strong>
+</div>
         <input type="number" id="creditAmount" placeholder="Сумма кредита или погашения (ВР)" inputmode="numeric">
         <input type="text" id="creditPurpose" placeholder="Цель кредита (например: на открытие бизнеса)">
         <div class="row">
@@ -717,6 +723,8 @@
     balEl.classList.toggle('balance-neg', me.balance < 0);
 
     document.getElementById('myDeposit').innerText = `${fmt(me.deposit)} ВР`;
+    document.getElementById('prodDepositVal').innerText = `${fmt(me.deposit)} ВР`;
+    document.getElementById('prodCreditVal').innerText = `${fmt(me.credit)} ВР`;
     document.getElementById('myCredit').innerText = `${fmt(me.credit)} ВР`;
     document.getElementById('depRateView').innerText = depRate;
     document.getElementById('credRateView').innerText = credRate;
