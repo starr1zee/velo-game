@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ВелоБанк</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background: #121212; color: #fff; margin: 0; padding: 16px; display: flex; justify-content: center; }
+    .app { width: 100%; max-width: 420px; }
+    .card { background: #1e1e1e; border-radius: 16px; padding: 18px; margin-bottom: 14px; border: 1px solid #2c2c2c; }
+    h1, h2, h3 { margin-top: 0; }
+    .logo { text-align: center; color: #2ecc71; font-size: 24px; font-weight: 700; margin-bottom: 16px; }
+    select, input, button { width: 100%; padding: 12px; border-radius: 10px; border: none; font-size: 16px; margin-bottom: 10px; }
+    select, input { background: #2a2a2a; color: #fff; border: 1px solid #3a3a3a; }
+    button { background: #2ecc71; color: #000; font-weight: 700; cursor: pointer; transition: 0.15s; }
+    button:active { transform: scale(0.98); }
+    .btn-red { background: #e74c3c; color: #fff; }
+    .btn-blue { background: #3498db; color: #fff; }
+    .btn-gray { background: #333; color: #fff; }
+    .row { display: flex; gap: 8px; }
+    .balance-box { text-align: center; padding: 10px 0; }
+    .balance-val { font-size: 38px; font-weight: 800; color: #2ecc71; }
+    .frozen-badge { background: #3498db33; color: #5dade2; padding: 6px; border-radius: 8px; text-align: center; font-weight: bold; margin-top: 8px; display: none; }
+    .player-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #2c2c2c; }
+    .player-item:last-child { border-bottom: none; }
+    .history-item { font-size: 13px; color: #bbb; padding: 6px 0; border-bottom: 1px solid #262626; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+<div class="app">
+  <!-- ЭКРАН ВХОДА -->
+  <div id="loginScreen" class="card">
+    <div class="logo">🚲 ВелоБанк</div>
+    <label>Кто заходит?</label>
+    <select id="userSelect">
+      <option value="Влад">👑 Влад (Создатель)</option>
+      <option value="Вячеслав">Вячеслав</option>
+      <option value="Дмитрий">Дмитрий</option>
+      <option value="Савелий">Савелий</option>
+      <option value="Алеся">Алеся</option>
+      <option value="Павел">Павел</option>
+      <option value="Никита">Никита</option>
+    </select>
+    <label>ПИН-код</label>
+    <input type="password" id="pinInput" placeholder="Введите ПИН" inputmode="numeric">
+    <button onclick="login()">Войти в банк</button>
+  </div>
+
+  <!-- ГЛАВНЫЙ ЭКРАН БАНКА -->
+  <div id="bankScreen" class="hidden">
+    <div class="card">
+      <div class="row" style="justify-content: space-between; align-items: center;">
+        <strong id="currentUserTitle" style="font-size: 18px;">🚲 ВелоБанк</strong>
+        <button class="btn-gray" style="width: auto; padding: 6px 12px; margin: 0; font-size: 13px;" onclick="logout()">Выйти</button>
+      </div>
+      <div class="balance-box">
+        <div style="color: #999; font-size: 14px;">Ваш баланс</div>
+        <div class="balance-val" id="myBalance">0 ВР</div>
+        <div id="frozenBanner" class="frozen-badge">❄ СЧЕТ ЗАМОРОЖЕН ЦБ</div>
+      </div>
+    </div>
+
+    <!-- ПЕРЕВОДЫ -->
+    <div class="card">
+      <h3>Перевести велорубли</h3>
+      <select id="transferTo"></select>
+      <input type="number" id="transferAmount" placeholder="Сумма в ВР" inputmode="numeric">
+      <button onclick="sendMoney()">Перевести</button>
+    </div>
+
+    <!-- АДМИНКА (ТОЛЬКО ДЛЯ ВЛАДА) -->
+    <div id="adminPanel" class="card hidden" style="border-color: #f1c40f;">
+      <h3 style="color: #f1c40f;">👑 Центральный Банк (Админка)</h3>
+      <select id="adminTarget"></select>
+      <input type="number" id="adminAmount" placeholder="Сумма для операции" inputmode="numeric">
+      <div class="row">
+        <button onclick="adminGive()">+ Выдать</button>
+        <button class="btn-red" onclick="adminTake()">- Списать</button>
+      </div>
+      <button class="btn-blue" onclick="adminToggleFreeze()">❄ Заморозить / Разморозить</button>
+      <button class="btn-gray" onclick="resetGame()">🔄 Новая игра (Всем по 1500 ВР)</button>
+    </div>
+
+    <!-- СПИСОК ИГРОКОВ -->
+    <div class="card">
+      <h3>Счета игроков</h3>
+      <div id="playersList">Загрузка...</div>
+    </div>
+
+    <!-- ИСТОРИЯ -->
+    <div class="card">
+      <h3>История операций</h3>
+      <div id="historyList">Пока пусто...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const DB_URL = "https://velobank-704fc-default-rtdb.firebaseio.com";
+  const DEFAULT_PLAYERS = {
+    "Влад": { balance: 1500, pin: "7777", frozen: false, isAdmin: true },
+    "Вячеслав": { balance: 1500, pin: "1111", frozen: false, isAdmin: false },
+    "Дмитрий": { balance: 1500, pin: "1111", frozen: false, isAdmin: false },
+    "Савелий": { balance: 1500, pin: "1111", frozen: false, isAdmin: false },
+    "Алеся": { balance: 1500, pin: "1111", frozen: false, isAdmin: false },
+    "Павел": { balance: 1500, pin: "1111", frozen: false, isAdmin: false },
+    "Никита": { balance: 1500, pin: "1111", frozen: false, isAdmin: false }
+  };
+
+  let currentUser = null;
+  let dbData = { players: {}, history: [] };
+
+  async function initDB() {
+    const res = await fetch(`${DB_URL}/.json`);
+    const data = await res.json();
+    if (!data || !data.players) {
+      await fetch(`${DB_URL}/.json`, {
+        method: 'PUT',
+        body: JSON.stringify({ players: DEFAULT_PLAYERS, history: ["🏦 ВелоБанк открыт!"] })
+      });
+    }
+    await syncData();
+  }
+
+  async function syncData() {
+    if (!currentUser) return;
+    try {
+      const res = await fetch(`${DB_URL}/.json`);
+      dbData = await res.json();
+      renderUI();
+    } catch (e) { console.error(e); }
+  }
+
+  async function login() {
+    const name = document.getElementById('userSelect').value;
+    const pin = document.getElementById('pinInput').value;
+    await initDB();
+    const res = await fetch(`${DB_URL}/players/${encodeURIComponent(name)}.json`);
+    const player = await res.json();
+
+    if (player && player.pin === pin) {
+      currentUser = name;
+      document.getElementById('loginScreen').classList.add('hidden');
+      document.getElementById('bankScreen').classList.remove('hidden');
+      if (player.isAdmin) document.getElementById('adminPanel').classList.remove('hidden');
+      populateSelects();
+      syncData();
+      setInterval(syncData, 2000);
+    } else {
+      alert("Неверный ПИН-код!");
+    }
+  }
+
+  function logout() { location.reload(); }
+
+  function populateSelects() {
+    const names = Object.keys(DEFAULT_PLAYERS);
+    const toSel = document.getElementById('transferTo');
+    const admSel = document.getElementById('adminTarget');
+    toSel.innerHTML = ''; admSel.innerHTML = '';
+    names.forEach(n => {
+      if (n !== currentUser) toSel.innerHTML += `<option value="${n}">${n}</option>`;
+      admSel.innerHTML += `<option value="${n}">${n}</option>`;
+    });
+  }
+
+  function renderUI() {
+    const me = dbData.players[currentUser];
+    document.getElementById('currentUserTitle').innerText = `🚲 ${currentUser}`;
+    document.getElementById('myBalance').innerText = `${me.balance} ВР`;
+    document.getElementById('frozenBanner').style.display = me.frozen ? 'block' : 'none';
+
+    const pList = document.getElementById('playersList');
+    pList.innerHTML = '';
+    for (let name in dbData.players) {
+      const p = dbData.players[name];
+      const badge = p.frozen ? ' ❄' : '';
+      pList.innerHTML += `<div class="player-item"><span>${name}${badge}</span><strong>${p.balance} ВР</strong></div>`;
+    }
+
+    const hList = document.getElementById('historyList');
+    hList.innerHTML = '';
+    (dbData.history || []).slice().reverse().forEach(item => {
+      hList.innerHTML += `<div class="history-item">${item}</div>`;
+    });
+  }
+
+  function getTime() {
+    const d = new Date();
+    return d.toTimeString().slice(0, 5);
+  }
+
+  async function saveDB(newHistoryText) {
+    if (!dbData.history) dbData.history = [];
+    dbData.history.push(`${getTime()} — ${newHistoryText}`);
+    if (dbData.history.length > 30) dbData.history.shift();
+    await fetch(`${DB_URL}/.json`, { method: 'PUT', body: JSON.stringify(dbData) });
+    renderUI();
+  }
+
+  async function sendMoney() {
+    const target = document.getElementById('transferTo').value;
+    const amount = parseInt(document.getElementById('transferAmount').value);
+    const me = dbData.players[currentUser];
+
+    if (me.frozen) return alert("Ваш счет заморожен Центральным Банком!");
+    if (!amount || amount <= 0) return alert("Введите корректную сумму!");
+    if (me.balance < amount) return alert("Недостаточно велорублей!");
+
+    me.balance -= amount;
+    dbData.players[target].balance += amount;
+    document.getElementById('transferAmount').value = '';
+    await saveDB(`${currentUser} → ${target}: ${amount} ВР`);
+  }
+
+  async function adminGive() {
+    const target = document.getElementById('adminTarget').value;
+    const amount = parseInt(document.getElementById('adminAmount').value);
+    if (!amount || amount <= 0) return;
+    dbData.players[target].balance += amount;
+    document.getElementById('adminAmount').value = '';
+    await saveDB(`👑 ЦБ выдал ${target}: +${amount} ВР`);
+  }
+
+  async function adminTake() {
+    const target = document.getElementById('adminTarget').value;
+    const amount = parseInt(document.getElementById('adminAmount').value);
+    if (!amount || amount <= 0) return;
+    dbData.players[target].balance = Math.max(0, dbData.players[target].balance - amount);
+    document.getElementById('adminAmount').value = '';
+    await saveDB(`👑 ЦБ списал с ${target}: -${amount} ВР`);
+  }
+
+  async function adminToggleFreeze() {
+    const target = document.getElementById('adminTarget').value;
+    dbData.players[target].frozen = !dbData.players[target].frozen;
+    const status = dbData.players[target].frozen ? 'заморозил' : 'разморозил';
+    await saveDB(`❄ ЦБ ${status} счет игрока ${target}`);
+  }
+
+  async function resetGame() {
+    if (!confirm("Сбросить всем баланс до 1500 ВР и очистить историю?")) return;
+    for (let name in dbData.players) {
+      dbData.players[name].balance = 1500;
+      dbData.players[name].frozen = false;
+    }
+    dbData.history = [`${getTime()} — 🔄 Новая игра! Всем начислено по 1500 ВР`];
+    await fetch(`${DB_URL}/.json`, { method: 'PUT', body: JSON.stringify(dbData) });
+    renderUI();
+  }
+</script>
+</body>
+</html>
