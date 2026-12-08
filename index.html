@@ -3,29 +3,44 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ВелоБанк</title>
+  <title>ВелоБанк — ЦБ и Экономика</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { background: #121212; color: #fff; margin: 0; padding: 16px; display: flex; justify-content: center; }
-    .app { width: 100%; max-width: 420px; }
-    .card { background: #1e1e1e; border-radius: 16px; padding: 18px; margin-bottom: 14px; border: 1px solid #2c2c2c; }
-    h1, h2, h3 { margin-top: 0; }
-    .logo { text-align: center; color: #2ecc71; font-size: 24px; font-weight: 700; margin-bottom: 16px; }
-    select, input, button { width: 100%; padding: 12px; border-radius: 10px; border: none; font-size: 16px; margin-bottom: 10px; }
+    body { background: #121212; color: #fff; margin: 0; padding: 14px 14px 76px 14px; display: flex; justify-content: center; }
+    .app { width: 100%; max-width: 440px; }
+    .card { background: #1e1e1e; border-radius: 16px; padding: 16px; margin-bottom: 12px; border: 1px solid #2c2c2c; }
+    h2, h3, h4 { margin: 0 0 12px 0; }
+    .logo { text-align: center; color: #2ecc71; font-size: 24px; font-weight: 800; margin-bottom: 16px; }
+    label { display: block; font-size: 13px; color: #aaa; margin-bottom: 4px; }
+    select, input, button { width: 100%; padding: 12px; border-radius: 10px; border: none; font-size: 15px; margin-bottom: 10px; }
     select, input { background: #2a2a2a; color: #fff; border: 1px solid #3a3a3a; }
-    button { background: #2ecc71; color: #000; font-weight: 700; cursor: pointer; transition: 0.15s; }
+    button { background: #2ecc71; color: #000; font-weight: 700; cursor: pointer; transition: 0.15s; margin-bottom: 8px; }
     button:active { transform: scale(0.98); }
     .btn-red { background: #e74c3c; color: #fff; }
     .btn-blue { background: #3498db; color: #fff; }
+    .btn-gold { background: #f1c40f; color: #000; }
     .btn-gray { background: #333; color: #fff; }
     .row { display: flex; gap: 8px; }
-    .balance-box { text-align: center; padding: 10px 0; }
-    .balance-val { font-size: 38px; font-weight: 800; color: #2ecc71; }
-    .frozen-badge { background: #3498db33; color: #5dade2; padding: 6px; border-radius: 8px; text-align: center; font-weight: bold; margin-top: 8px; display: none; }
-    .player-item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #2c2c2c; }
+    .balance-box { text-align: center; padding: 8px 0; }
+    .balance-val { font-size: 36px; font-weight: 800; color: #2ecc71; }
+    .balance-val.negative { color: #e74c3c; }
+    .sub-metrics { display: flex; justify-content: space-around; margin-top: 12px; padding-top: 12px; border-top: 1px solid #2c2c2c; font-size: 13px; }
+    .sub-metrics div { text-align: center; }
+    .sub-metrics strong { display: block; font-size: 15px; margin-top: 2px; }
+    .frozen-badge { background: #e74c3c33; color: #ff6b6b; padding: 8px; border-radius: 8px; text-align: center; font-weight: 700; margin-top: 10px; display: none; font-size: 13px; }
+    .rates-bar { display: flex; justify-content: space-between; background: #252525; padding: 10px 14px; border-radius: 12px; font-size: 13px; margin-bottom: 12px; border: 1px solid #333; }
+    .player-item { padding: 10px 0; border-bottom: 1px solid #2c2c2c; font-size: 14px; }
     .player-item:last-child { border-bottom: none; }
-    .history-item { font-size: 13px; color: #bbb; padding: 6px 0; border-bottom: 1px solid #262626; }
-    .hidden { display: none; }
+    .player-top { display: flex; justify-content: space-between; font-weight: 700; }
+    .player-sub { font-size: 12px; color: #999; margin-top: 3px; }
+    .history-item { font-size: 13px; color: #ccc; padding: 8px 0; border-bottom: 1px solid #262626; line-height: 1.4; }
+    .history-item.news { color: #f1c40f; }
+    .nav-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #1a1a1a; border-top: 1px solid #2c2c2c; display: flex; justify-content: center; padding: 6px; z-index: 100; }
+    .nav-inner { width: 100%; max-width: 440px; display: flex; gap: 6px; }
+    .nav-btn { flex: 1; background: transparent; color: #888; padding: 10px 4px; margin: 0; font-size: 13px; border-radius: 8px; }
+    .nav-btn.active { background: #2a2a2a; color: #2ecc71; }
+    .hidden { display: none !important; }
+    .hint { font-size: 12px; color: #888; margin-top: -4px; margin-bottom: 10px; }
   </style>
 </head>
 <body>
@@ -33,9 +48,9 @@
   <!-- ЭКРАН ВХОДА -->
   <div id="loginScreen" class="card">
     <div class="logo">🚲 ВелоБанк</div>
-    <label>Кто заходит?</label>
+    <label>Выберите профиль</label>
     <select id="userSelect">
-      <option value="Влад">👑 Влад (Создатель)</option>
+      <option value="Влад">👑 Влад (Глава ЦБ)</option>
       <option value="Вячеслав">Вячеслав</option>
       <option value="Дмитрий">Дмитрий</option>
       <option value="Савелий">Савелий</option>
@@ -45,91 +60,196 @@
     </select>
     <label>ПИН-код</label>
     <input type="password" id="pinInput" placeholder="Введите ПИН" inputmode="numeric">
-    <button onclick="login()">Войти в банк</button>
+    <button onclick="login()">Войти в систему</button>
   </div>
 
-  <!-- ГЛАВНЫЙ ЭКРАН БАНКА -->
+  <!-- ОСНОВНОЙ ИНТЕРФЕЙС -->
   <div id="bankScreen" class="hidden">
-    <div class="card">
+    <!-- ШАПКА -->
+    <div class="card" style="padding: 12px 16px;">
       <div class="row" style="justify-content: space-between; align-items: center;">
-        <strong id="currentUserTitle" style="font-size: 18px;">🚲 ВелоБанк</strong>
-        <button class="btn-gray" style="width: auto; padding: 6px 12px; margin: 0; font-size: 13px;" onclick="logout()">Выйти</button>
-      </div>
-      <div class="balance-box">
-        <div style="color: #999; font-size: 14px;">Ваш баланс</div>
-        <div class="balance-val" id="myBalance">0 ВР</div>
-        <div id="frozenBanner" class="frozen-badge">❄ СЧЕТ ЗАМОРОЖЕН ЦБ</div>
+        <strong id="currentUserTitle" style="font-size: 17px;">🚲 ВелоБанк</strong>
+        <button class="btn-gray" style="width: auto; padding: 6px 12px; margin: 0; font-size: 12px;" onclick="logout()">Выйти</button>
       </div>
     </div>
 
-    <!-- ПЕРЕВОДЫ -->
-    <div class="card">
-      <h3>Перевести велорубли</h3>
-      <select id="transferTo"></select>
-      <input type="number" id="transferAmount" placeholder="Сумма в ВР" inputmode="numeric">
-      <button onclick="sendMoney()">Перевести</button>
+    <!-- ИНФО-ПАНЕЛЬ СТАВОК -->
+    <div class="rates-bar">
+      <span>🏛 Ставка ЦБ: <strong id="topKeyRate" style="color:#f1c40f">21%</strong></span>
+      <span>🧾 Налог на перевод: <strong id="topTaxRate" style="color:#3498db">13%</strong></span>
     </div>
 
-    <!-- АДМИНКА (ТОЛЬКО ДЛЯ ВЛАДА) -->
-    <div id="adminPanel" class="card hidden" style="border-color: #f1c40f;">
-      <h3 style="color: #f1c40f;">👑 Центральный Банк (Админка)</h3>
-      <select id="adminTarget"></select>
-      <input type="number" id="adminAmount" placeholder="Сумма для операции" inputmode="numeric">
-      <div class="row">
-        <button onclick="adminGive()">+ Выдать</button>
-        <button class="btn-red" onclick="adminTake()">- Списать</button>
+    <!-- ВКЛАДКА 1: ГЛАВНАЯ -->
+    <div id="tabHome">
+      <div class="card">
+        <div class="balance-box">
+          <div style="color: #999; font-size: 13px;">Текущий счет</div>
+          <div class="balance-val" id="myBalance">0 ВР</div>
+          <div id="frozenBanner" class="frozen-badge">⛔ СЧЕТ АРЕСТОВАН ПО 115-ФЗ / ФССП</div>
+        </div>
+        <div class="sub-metrics">
+          <div>
+            <span style="color:#888">Вклад (<span id="depositRateLabel">19</span>%)</span>
+            <strong id="myDeposit" style="color:#2ecc71">0 ВР</strong>
+          </div>
+          <div>
+            <span style="color:#888">Кредит (<span id="creditRateLabel">25</span>%)</span>
+            <strong id="myCredit" style="color:#e74c3c">0 ВР</strong>
+          </div>
+        </div>
       </div>
-      <button class="btn-blue" onclick="adminToggleFreeze()">❄ Заморозить / Разморозить</button>
-      <button class="btn-gray" onclick="resetGame()">🔄 Новая игра (Всем по 1500 ВР)</button>
+
+      <div class="card">
+        <h3>💸 Перевод по номеру счета</h3>
+        <label>Получатель</label>
+        <select id="transferTo"></select>
+        <label>Сумма (ВР)</label>
+        <input type="number" id="transferAmount" placeholder="Например, 500" inputmode="numeric" oninput="calcTaxPreview()">
+        <div id="taxPreview" class="hint">Комиссия/налог в казну: 0 ВР</div>
+        <button onclick="sendMoney()">Перевести</button>
+      </div>
     </div>
 
-    <!-- СПИСОК ИГРОКОВ -->
-    <div class="card">
-      <h3>Счета игроков</h3>
-      <div id="playersList">Загрузка...</div>
+    <!-- ВКЛАДКА 2: ПРОДУКТЫ И КАЗНА -->
+    <div id="tabProducts" class="hidden">
+      <div class="card">
+        <h3>🏛 Оплата в Казну / Госуслуги</h3>
+        <select id="govPurpose">
+          <option value="Налог на бизнес">Налог на бизнес</option>
+          <option value="Штраф">Оплата штрафа</option>
+          <option value="Лицензия / Пошлина">Лицензия / Госпошлина</option>
+          <option value="Добровольный взнос">Добровольный взнос в бюджет</option>
+        </select>
+        <input type="number" id="govAmount" placeholder="Сумма платежа в ВР" inputmode="numeric">
+        <button class="btn-blue" onclick="payToTreasury()">Оплатить в бюджет</button>
+      </div>
+
+      <div class="card">
+        <h3>📈 Накопительный вклад</h3>
+        <div class="hint">Доходность: ставка ЦБ минус 2% за цикл.</div>
+        <input type="number" id="depositAmount" placeholder="Сумма в ВР" inputmode="numeric">
+        <div class="row">
+          <button onclick="manageDeposit('open')">Пополнить вклад</button>
+          <button class="btn-gray" onclick="manageDeposit('close')">Снять со вклада</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>💳 Кредит в ВелоБанке</h3>
+        <div class="hint">Лимит долга: 3000 ВР. Ставка: ставка ЦБ + 4% за цикл.</div>
+        <input type="number" id="creditAmount" placeholder="Сумма в ВР" inputmode="numeric">
+        <div class="row">
+          <button class="btn-gold" onclick="manageCredit('take')">Взять кредит</button>
+          <button class="btn-gray" onclick="manageCredit('repay')">Погасить долг</button>
+        </div>
+      </div>
     </div>
 
-    <!-- ИСТОРИЯ -->
-    <div class="card">
-      <h3>История операций</h3>
-      <div id="historyList">Пока пусто...</div>
+    <!-- ВКЛАДКА 3: ИСТОРИЯ -->
+    <div id="tabHistory" class="hidden">
+      <div class="card">
+        <h3>📜 Выписка и новости ЦБ</h3>
+        <div class="hint">Отображаются только ваши операции и официальные сводки ЦБ РФ.</div>
+        <div id="historyList">Загрузка...</div>
+      </div>
+    </div>
+
+    <!-- ВКЛАДКА 4: АДМИНКА ЦБ (ТОЛЬКО ВЛАД) -->
+    <div id="tabAdmin" class="hidden">
+      <div class="card" style="border-color: #f1c40f;">
+        <h3 style="color: #f1c40f;">👑 Центральный Банк РФ</h3>
+        <div style="background:#262626; padding:12px; border-radius:10px; margin-bottom:12px; text-align:center;">
+          <div style="font-size:12px; color:#aaa;">Бюджет Казны государства</div>
+          <div id="treasuryVal" style="font-size:28px; font-weight:800; color:#f1c40f;">0 ВР</div>
+        </div>
+
+        <button class="btn-gold" onclick="runEconomicCycle()">⏳ Новый цикл (Начислить % по вкладам и кредитам)</button>
+
+        <div class="row" style="margin-top:8px;">
+          <div style="flex:1">
+            <label>Ключевая ставка (%)</label>
+            <input type="number" id="newKeyRate" placeholder="21">
+          </div>
+          <div style="flex:1">
+            <label>Налог на перевод (%)</label>
+            <input type="number" id="newTaxRate" placeholder="13">
+          </div>
+        </div>
+        <button class="btn-blue" onclick="updateRates()">Применить ставки ЦБ</button>
+      </div>
+
+      <div class="card">
+        <h3>🎛 Управление счетами игроков</h3>
+        <select id="adminTarget"></select>
+        <input type="number" id="adminAmount" placeholder="Сумма в ВР" inputmode="numeric">
+        <div class="row">
+          <button onclick="adminMoney('emit')">+ Эмиссия (напечатать)</button>
+          <button class="btn-gold" onclick="adminMoney('subsidy')">+ Из Казны</button>
+        </div>
+        <div class="row">
+          <button class="btn-red" onclick="adminMoney('fine')">- Штраф (в Казну)</button>
+          <button class="btn-blue" onclick="adminToggleFreeze()">⛔ Арест счета</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3>📊 Реестр всех счетов (Тайна ЦБ)</h3>
+        <div id="playersList">Загрузка...</div>
+        <button class="btn-red" style="margin-top:12px;" onclick="resetGame()">🔄 Сброс экономики (Новая игра)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- НИЖНЯЯ НАВИГАЦИЯ -->
+  <div id="navBar" class="nav-bar hidden">
+    <div class="nav-inner">
+      <button class="nav-btn active" id="navHome" onclick="switchTab('Home')">🏠 Главная</button>
+      <button class="nav-btn" id="navProducts" onclick="switchTab('Products')">💼 Продукты</button>
+      <button class="nav-btn" id="navHistory" onclick="switchTab('History')">📜 Выписка</button>
+      <button class="nav-btn hidden" id="navAdmin" onclick="switchTab('Admin')" style="color:#f1c40f;">👑 ЦБ РФ</button>
     </div>
   </div>
 </div>
 
 <script>
   const DB_URL = "https://velobank-704fc-default-rtdb.firebaseio.com";
-  const DEFAULT_PLAYERS = {
-    "Влад": { balance: 1500, pin: "7777", frozen: false, isAdmin: true },
-    "Вячеслав": { balance: 1500, pin: "1111", frozen: false, isAdmin: false },
-    "Дмитрий": { balance: 1500, pin: "1111", frozen: false, isAdmin: false },
-    "Савелий": { balance: 1500, pin: "1111", frozen: false, isAdmin: false },
-    "Алеся": { balance: 1500, pin: "1111", frozen: false, isAdmin: false },
-    "Павел": { balance: 1500, pin: "1111", frozen: false, isAdmin: false },
-    "Никита": { balance: 1500, pin: "1111", frozen: false, isAdmin: false }
+  const DEFAULT_STATE = {
+    settings: { keyRate: 21, taxRate: 13, treasury: 10000 },
+    players: {
+      "Влад": { balance: 1500, deposit: 0, credit: 0, pin: "7777", frozen: false, isAdmin: true },
+      "Вячеслав": { balance: 1500, deposit: 0, credit: 0, pin: "1111", frozen: false, isAdmin: false },
+      "Дмитрий": { balance: 1500, deposit: 0, credit: 0, pin: "1111", frozen: false, isAdmin: false },
+      "Савелий": { balance: 1500, deposit: 0, credit: 0, pin: "1111", frozen: false, isAdmin: false },
+      "Алеся": { balance: 1500, deposit: 0, credit: 0, pin: "1111", frozen: false, isAdmin: false },
+      "Павел": { balance: 1500, deposit: 0, credit: 0, pin: "1111", frozen: false, isAdmin: false },
+      "Никита": { balance: 1500, deposit: 0, credit: 0, pin: "1111", frozen: false, isAdmin: false }
+    },
+    history: [{ time: "Старт", text: "🏛 ЦБ РФ открыл новую финансовую сессию ВелоБанка", actors: ["ALL"] }]
   };
 
   let currentUser = null;
-  let dbData = { players: {}, history: [] };
+  let dbData = null;
 
   async function initDB() {
     const res = await fetch(`${DB_URL}/.json`);
     const data = await res.json();
-    if (!data || !data.players) {
-      await fetch(`${DB_URL}/.json`, {
-        method: 'PUT',
-        body: JSON.stringify({ players: DEFAULT_PLAYERS, history: ["🏦 ВелоБанк открыт!"] })
-      });
+    if (!data || !data.players || !data.settings) {
+      await fetch(`${DB_URL}/.json`, { method: 'PUT', body: JSON.stringify(DEFAULT_STATE) });
+      dbData = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    } else {
+      dbData = data;
     }
-    await syncData();
   }
 
   async function syncData() {
     if (!currentUser) return;
     try {
       const res = await fetch(`${DB_URL}/.json`);
-      dbData = await res.json();
-      renderUI();
+      const fresh = await res.json();
+      if (fresh && fresh.players) {
+        dbData = fresh;
+        renderUI();
+      }
     } catch (e) { console.error(e); }
   }
 
@@ -137,17 +257,17 @@
     const name = document.getElementById('userSelect').value;
     const pin = document.getElementById('pinInput').value;
     await initDB();
-    const res = await fetch(`${DB_URL}/players/${encodeURIComponent(name)}.json`);
-    const player = await res.json();
+    const player = dbData.players[name];
 
     if (player && player.pin === pin) {
       currentUser = name;
       document.getElementById('loginScreen').classList.add('hidden');
       document.getElementById('bankScreen').classList.remove('hidden');
-      if (player.isAdmin) document.getElementById('adminPanel').classList.remove('hidden');
+      document.getElementById('navBar').classList.remove('hidden');
+      if (player.isAdmin) document.getElementById('navAdmin').classList.remove('hidden');
       populateSelects();
-      syncData();
-      setInterval(syncData, 2000);
+      renderUI();
+      setInterval(syncData, 2500);
     } else {
       alert("Неверный ПИН-код!");
     }
@@ -155,8 +275,17 @@
 
   function logout() { location.reload(); }
 
+  function switchTab(tabName) {
+    ['Home', 'Products', 'History', 'Admin'].forEach(t => {
+      document.getElementById('tab' + t).classList.add('hidden');
+      document.getElementById('nav' + t).classList.remove('active');
+    });
+    document.getElementById('tab' + tabName).classList.remove('hidden');
+    document.getElementById('nav' + tabName).classList.add('active');
+  }
+
   function populateSelects() {
-    const names = Object.keys(DEFAULT_PLAYERS);
+    const names = Object.keys(DEFAULT_STATE.players);
     const toSel = document.getElementById('transferTo');
     const admSel = document.getElementById('adminTarget');
     toSel.innerHTML = ''; admSel.innerHTML = '';
@@ -166,43 +295,71 @@
     });
   }
 
+  function calcTaxPreview() {
+    if (!dbData) return;
+    const amt = parseInt(document.getElementById('transferAmount').value) || 0;
+    const tax = Math.floor(amt * (dbData.settings.taxRate / 100));
+    const net = Math.max(0, amt - tax);
+    document.getElementById('taxPreview').innerText = `Налог в казну (${dbData.settings.taxRate}%): ${tax} ВР | Получателю дойдет: ${net} ВР`;
+  }
+
   function renderUI() {
     const me = dbData.players[currentUser];
+    const s = dbData.settings;
+    const depRate = Math.max(1, s.keyRate - 2);
+    const credRate = s.keyRate + 4;
+
     document.getElementById('currentUserTitle').innerText = `🚲 ${currentUser}`;
-    document.getElementById('myBalance').innerText = `${me.balance} ВР`;
+    const balEl = document.getElementById('myBalance');
+    balEl.innerText = `${me.balance} ВР`;
+    balEl.className = me.balance < 0 ? 'balance-val negative' : 'balance-val';
+
+    document.getElementById('myDeposit').innerText = `${me.deposit || 0} ВР`;
+    document.getElementById('myCredit').innerText = `${me.credit || 0} ВР`;
     document.getElementById('frozenBanner').style.display = me.frozen ? 'block' : 'none';
 
-    const pList = document.getElementById('playersList');
-    const playersCard = pList.parentElement;
+    document.getElementById('topKeyRate').innerText = `${s.keyRate}%`;
+    document.getElementById('topTaxRate').innerText = `${s.taxRate}%`;
+    document.getElementById('depositRateLabel').innerText = depRate;
+    document.getElementById('creditRateLabel').innerText = credRate;
 
     if (me.isAdmin) {
-      playersCard.classList.remove('hidden');
+      document.getElementById('treasuryVal').innerText = `${s.treasury} ВР`;
+      const pList = document.getElementById('playersList');
       pList.innerHTML = '';
       for (let name in dbData.players) {
         const p = dbData.players[name];
-        const badge = p.frozen ? ' ❄' : '';
-        pList.innerHTML += `<div class="player-item"><span>${name}${badge}</span><strong>${p.balance} ВР</strong></div>`;
+        const badge = p.frozen ? ' ⛔' : '';
+        pList.innerHTML += `
+          <div class="player-item">
+            <div class="player-top"><span>${name}${badge}</span><span>${p.balance} ВР</span></div>
+            <div class="player-sub">Вклад: ${p.deposit || 0} ВР | Кредит: ${p.credit || 0} ВР</div>
+          </div>`;
       }
-    } else {
-      playersCard.classList.add('hidden');
     }
 
     const hList = document.getElementById('historyList');
     hList.innerHTML = '';
-    (dbData.history || []).slice().reverse().forEach(item => {
-      hList.innerHTML += `<div class="history-item">${item}</div>`;
+    const logs = (dbData.history || []).slice().reverse();
+    logs.forEach(item => {
+      if (typeof item === 'string') {
+        hList.innerHTML += `<div class="history-item">${item}</div>`;
+      } else {
+        const canSee = me.isAdmin || item.actors.includes('ALL') || item.actors.includes(currentUser);
+        if (canSee) {
+          const cls = item.actors.includes('ALL') ? 'history-item news' : 'history-item';
+          hList.innerHTML += `<div class="${cls}"><strong>${item.time}</strong> — ${item.text}</div>`;
+        }
+      }
     });
   }
 
-  function getTime() {
-    const d = new Date();
-    return d.toTimeString().slice(0, 5);
-  }
+  function getTime() { return new Date().toTimeString().slice(0, 5); }
 
-  async function saveDB(newHistoryText) {
+  async function pushLogAndSave(text, actors) {
     if (!dbData.history) dbData.history = [];
-    dbData.history.push(`${getTime()} — ${newHistoryText}`);
-    if (dbData.history.length > 30) dbData.history.shift();
+    dbData.history.push({ time: getTime(), text: text, actors: actors });
+    if (dbData.history.length > 60) dbData.history.shift();
     await fetch(`${DB_URL}/.json`, { method: 'PUT', body: JSON.stringify(dbData) });
     renderUI();
   }
@@ -212,48 +369,143 @@
     const amount = parseInt(document.getElementById('transferAmount').value);
     const me = dbData.players[currentUser];
 
-    if (me.frozen) return alert("Ваш счет заморожен Центральным Банком!");
-    if (!amount || amount <= 0) return alert("Введите корректную сумму!");
-    if (me.balance < amount) return alert("Недостаточно велорублей!");
+    if (me.frozen) return alert("Операция отклонена: счет арестован ЦБ!");
+    if (!amount || amount <= 0) return alert("Введите сумму!");
+    if (me.balance < amount) return alert("Недостаточно средств на счете!");
+
+    const tax = Math.floor(amount * (dbData.settings.taxRate / 100));
+    const netAmount = amount - tax;
 
     me.balance -= amount;
-    dbData.players[target].balance += amount;
+    dbData.players[target].balance += netAmount;
+    dbData.settings.treasury += tax;
     document.getElementById('transferAmount').value = '';
-    await saveDB(`${currentUser} → ${target}: ${amount} ВР`);
+    calcTaxPreview();
+
+    await pushLogAndSave(`${currentUser} → ${target}: ${netAmount} ВР (налог ${tax} ВР)`, [currentUser, target]);
   }
 
-  async function adminGive() {
+  async function payToTreasury() {
+    const purpose = document.getElementById('govPurpose').value;
+    const amount = parseInt(document.getElementById('govAmount').value);
+    const me = dbData.players[currentUser];
+
+    if (!amount || amount <= 0) return alert("Введите сумму!");
+    if (me.balance < amount) return alert("Недостаточно средств!");
+
+    me.balance -= amount;
+    dbData.settings.treasury += amount;
+    document.getElementById('govAmount').value = '';
+
+    await pushLogAndSave(`🏛 ${currentUser} оплатил в Казну (${purpose}): ${amount} ВР`, [currentUser]);
+  }
+
+  async function manageDeposit(action) {
+    const amount = parseInt(document.getElementById('depositAmount').value);
+    const me = dbData.players[currentUser];
+    if (me.frozen) return alert("Счет арестован!");
+    if (!amount || amount <= 0) return alert("Введите сумму!");
+
+    if (action === 'open') {
+      if (me.balance < amount) return alert("Недостаточно средств на счете!");
+      me.balance -= amount;
+      me.deposit = (me.deposit || 0) + amount;
+      document.getElementById('depositAmount').value = '';
+      await pushLogAndSave(`📈 ${currentUser} пополнил вклад на ${amount} ВР`, [currentUser]);
+    } else {
+      if ((me.deposit || 0) < amount) return alert("На вкладе нет такой суммы!");
+      me.deposit -= amount;
+      me.balance += amount;
+      document.getElementById('depositAmount').value = '';
+      await pushLogAndSave(`📉 ${currentUser} снял со вклада ${amount} ВР`, [currentUser]);
+    }
+  }
+
+  async function manageCredit(action) {
+    const amount = parseInt(document.getElementById('creditAmount').value);
+    const me = dbData.players[currentUser];
+    if (me.frozen) return alert("Счет арестован!");
+    if (!amount || amount <= 0) return alert("Введите сумму!");
+
+    if (action === 'take') {
+      if ((me.credit || 0) + amount > 3000) return alert("Превышен кредитный лимит (макс. 3000 ВР)!");
+      me.credit = (me.credit || 0) + amount;
+      me.balance += amount;
+      document.getElementById('creditAmount').value = '';
+      await pushLogAndSave(`💳 ${currentUser} оформил кредит на ${amount} ВР`, [currentUser]);
+    } else {
+      if (me.balance < amount) return alert("Недостаточно средств для погашения!");
+      const pay = Math.min(amount, me.credit || 0);
+      if (pay <= 0) return alert("У вас нет активного кредита!");
+      me.balance -= pay;
+      me.credit -= pay;
+      document.getElementById('creditAmount').value = '';
+      await pushLogAndSave(`✅ ${currentUser} погасил кредит на ${pay} ВР`, [currentUser]);
+    }
+  }
+
+  async function updateRates() {
+    const kr = parseInt(document.getElementById('newKeyRate').value);
+    const tr = parseInt(document.getElementById('newTaxRate').value);
+    if (!isNaN(kr) && kr >= 0) dbData.settings.keyRate = kr;
+    if (!isNaN(tr) && tr >= 0 && tr <= 100) dbData.settings.taxRate = tr;
+    document.getElementById('newKeyRate').value = '';
+    document.getElementById('newTaxRate').value = '';
+    await pushLogAndSave(`🏛 ЦБ РФ установил ключевую ставку ${dbData.settings.keyRate}% и налог ${dbData.settings.taxRate}%`, ['ALL']);
+  }
+
+  async function runEconomicCycle() {
+    if (!confirm("Провести расчетный цикл? Начислятся % по вкладам и спишутся % по кредитам.")) return;
+    const depRate = Math.max(1, dbData.settings.keyRate - 2) / 100;
+    const credRate = (dbData.settings.keyRate + 4) / 100;
+
+    for (let name in dbData.players) {
+      const p = dbData.players[name];
+      if (p.deposit > 0) {
+        const profit = Math.round(p.deposit * depRate);
+        p.deposit += profit;
+        dbData.settings.treasury -= profit;
+      }
+      if (p.credit > 0) {
+        const interest = Math.round(p.credit * credRate);
+        p.balance -= interest;
+        dbData.settings.treasury += interest;
+      }
+    }
+    await pushLogAndSave(`⏳ ЦБ РФ провел расчетный цикл: начислены проценты по вкладам и кредитам`, ['ALL']);
+  }
+
+  async function adminMoney(type) {
     const target = document.getElementById('adminTarget').value;
     const amount = parseInt(document.getElementById('adminAmount').value);
     if (!amount || amount <= 0) return;
-    dbData.players[target].balance += amount;
     document.getElementById('adminAmount').value = '';
-    await saveDB(`👑 ЦБ выдал ${target}: +${amount} ВР`);
-  }
 
-  async function adminTake() {
-    const target = document.getElementById('adminTarget').value;
-    const amount = parseInt(document.getElementById('adminAmount').value);
-    if (!amount || amount <= 0) return;
-    dbData.players[target].balance = Math.max(0, dbData.players[target].balance - amount);
-    document.getElementById('adminAmount').value = '';
-    await saveDB(`👑 ЦБ списал с ${target}: -${amount} ВР`);
+    if (type === 'emit') {
+      dbData.players[target].balance += amount;
+      await pushLogAndSave(`🖨 ЦБ провел эмиссию для ${target}: +${amount} ВР`, [target]);
+    } else if (type === 'subsidy') {
+      dbData.settings.treasury -= amount;
+      dbData.players[target].balance += amount;
+      await pushLogAndSave(`🏛 Выплата из Казны для ${target}: +${amount} ВР`, [target]);
+    } else if (type === 'fine') {
+      dbData.players[target].balance -= amount;
+      dbData.settings.treasury += amount;
+      await pushLogAndSave(`⚖️ Принудительное взыскание в Казну с ${target}: -${amount} ВР`, [target]);
+    }
   }
 
   async function adminToggleFreeze() {
     const target = document.getElementById('adminTarget').value;
     dbData.players[target].frozen = !dbData.players[target].frozen;
-    const status = dbData.players[target].frozen ? 'заморозил' : 'разморозил';
-    await saveDB(`❄ ЦБ ${status} счет игрока ${target}`);
+    const st = dbData.players[target].frozen ? 'наложил арест на' : 'снял арест со';
+    await pushLogAndSave(`⛔ ЦБ РФ ${st} счета игрока ${target}`, ['ALL']);
   }
 
   async function resetGame() {
-    if (!confirm("Сбросить всем баланс до 1500 ВР и очистить историю?")) return;
-    for (let name in dbData.players) {
-      dbData.players[name].balance = 1500;
-      dbData.players[name].frozen = false;
-    }
-    dbData.history = [`${getTime()} — 🔄 Новая игра! Всем начислено по 1500 ВР`];
+    if (!confirm("Полностью сбросить экономику до стартовых значений?")) return;
+    dbData = JSON.parse(JSON.stringify(DEFAULT_STATE));
+    dbData.history = [{ time: getTime(), text: "🔄 ЦБ РФ перезапустил экономику (всем по 1500 ВР)", actors: ["ALL"] }];
     await fetch(`${DB_URL}/.json`, { method: 'PUT', body: JSON.stringify(dbData) });
     renderUI();
   }
