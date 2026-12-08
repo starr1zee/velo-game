@@ -212,7 +212,7 @@
   </style>
 <script>
   const qrLib = document.createElement('script');
-  qrLib.src = 'https://' + 'https://cloudflare.com' + '/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+  qrLib.src = 'https:' + '//' + 'cdnjs.' + 'cloudflare.com' + '/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
   document.head.appendChild(qrLib);
 </script>
 </head>
@@ -1208,18 +1208,6 @@ else stopQrCamera();
       if (typeof calcTaxPreview === 'function') calcTaxPreview();
     }
     alert('✅ QR распознан! Карта: ' + cardNum + (amount ? ', сумма: ' + amount + ' ВР' : ''));
-  }
-
-    const cardInput = document.querySelector('#tabHome input[placeholder*="16 цифр"]');
-    if (cardInput) {
-      cardInput.value = cardNum.replace(/(\d{4})(?=\d)/g, '$1 ');
-      cardInput.dispatchEvent(new Event('input'));
-    }
-    if (amount && document.getElementById('transferAmount')) {
-      document.getElementById('transferAmount').value = amount;
-      if (typeof calcTaxPreview === 'function') calcTaxPreview();
-    }
-    alert('✅ QR распознан! Проверьте получателя и сумму и нажмите «Перевести».');
   }
 
   function startQrCamera() {
