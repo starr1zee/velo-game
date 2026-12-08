@@ -1156,7 +1156,7 @@ else stopQrCamera();
   function generateMyQR() {
     const amount = document.getElementById('qrGenAmount').value || '';
     const me = dbData.players[currentUser];
-    const cardNum = me.cardNumber || '2200000000000001';
+    const cardNum = String(me.cardNum || '2200000000000001').replace(/\s+/g, '');
     const payload = 'VELO|' + cardNum + '|' + amount;
     const host = 'https://' + 'api.' + 'qrserver.com';
     const path = '/v1/create-qr-code/?size=200x200&data=';
@@ -1173,16 +1173,23 @@ else stopQrCamera();
     const amount = parts[2];
 
     switchTab('Home');
-    const cardInput = document.getElementById('transferCard') || document.getElementById('transferAmount');
-    if (document.getElementById('transferCard')) {
-      document.getElementById('transferCard').value = cardNum.replace(/(\d{4})(?=\d)/g, '$1 ');
-      document.getElementById('transferCard').dispatchEvent(new Event('input'));
+
+    // Переключаем режим перевода на карту (если вдруг был выбран перевод по имени)
+    const cardModeBtn = document.querySelector('#tabHome .mode-btn');
+    if (cardModeBtn && !cardModeBtn.classList.contains('active')) {
+      cardModeBtn.click();
+    }
+
+    const cardInput = document.querySelector('#tabHome input[placeholder*="16 цифр"]');
+    if (cardInput) {
+      cardInput.value = cardNum.replace(/(\d{4})(?=\d)/g, '$1 ');
+      cardInput.dispatchEvent(new Event('input'));
     }
     if (amount && document.getElementById('transferAmount')) {
       document.getElementById('transferAmount').value = amount;
       if (typeof calcTaxPreview === 'function') calcTaxPreview();
     }
-    alert(`✅ QR распознан! Проверьте сумму и нажмите «Перевести».`);
+    alert('✅ QR распознан! Проверьте получателя и сумму и нажмите «Перевести».');
   }
 
   function startQrCamera() {
