@@ -173,11 +173,18 @@
     document.getElementById('frozenBanner').style.display = me.frozen ? 'block' : 'none';
 
     const pList = document.getElementById('playersList');
-    pList.innerHTML = '';
-    for (let name in dbData.players) {
-      const p = dbData.players[name];
-      const badge = p.frozen ? ' ❄' : '';
-      pList.innerHTML += `<div class="player-item"><span>${name}${badge}</span><strong>${p.balance} ВР</strong></div>`;
+    const playersCard = pList.parentElement;
+
+    if (me.isAdmin) {
+      playersCard.classList.remove('hidden');
+      pList.innerHTML = '';
+      for (let name in dbData.players) {
+        const p = dbData.players[name];
+        const badge = p.frozen ? ' ❄' : '';
+        pList.innerHTML += `<div class="player-item"><span>${name}${badge}</span><strong>${p.balance} ВР</strong></div>`;
+      }
+    } else {
+      playersCard.classList.add('hidden');
     }
 
     const hList = document.getElementById('historyList');
