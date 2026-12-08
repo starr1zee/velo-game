@@ -210,7 +210,11 @@
       color: #0a0c0e;
     }
   </style>
-<script src="https://unpkg.com" type="text/javascript"></script>
+<script>
+  const s = document.createElement('script');
+  s.src = 'https://' + 'unpkg.com' + '/html5-qrcode@2.3.8/html5-qrcode.min.js';
+  document.head.appendChild(s);
+</script>
 </head>
 <body>
 <div class="app">
@@ -1152,12 +1156,11 @@ else stopQrCamera();
   function generateMyQR() {
     const amount = document.getElementById('qrGenAmount').value || '';
     const me = dbData.players[currentUser];
-    const cardNum = me.card || '2200000000000001';
+    const cardNum = me.cardNumber || '2200000000000001';
     const payload = 'VELO|' + cardNum + '|' + amount;
     const host = 'https://' + 'api.' + 'qrserver.com';
     const path = '/v1/create-qr-code/?size=200x200&data=';
-    const url = host + path + encodeURIComponent(payload);
-    document.getElementById('myQrImg').src = url;
+    document.getElementById('myQrImg').src = host + path + encodeURIComponent(payload);
   }
 
   function applyScannedQr(decodedText) {
@@ -1202,10 +1205,19 @@ else stopQrCamera();
 
   function scanQrFromFile(input) {
     if (!input.files || !input.files[0]) return;
-    if (!html5QrCode) html5QrCode = new Html5Qrcode("qrReader");
-    html5QrCode.scanFile(input.files[0], true)
-      .then(decodedText => applyScannedQr(decodedText))
-      .catch(err => alert("Не удалось распознать QR-код на картинке."));
+    if (typeof Html5Qrcode === 'undefined') {
+      return alert('Сканер еще не загрузился! Обнови страницу и проверь интернет.');
+    }
+    const scanner = new Html5Qrcode("qrReader");
+    scanner.scanFile(input.files[0], true)
+      .then(decodedText => {
+        input.value = '';
+        applyScannedQr(decodedText);
+      })
+      .catch(err => {
+        input.value = '';
+        alert("QR-код не распознан! Попробуй обрезать скриншот ближе к самому квадрату QR.");
+      });
   }
 </script>
 </body>
