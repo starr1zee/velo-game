@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ВелоБанк РФ</title>
+  <title>ВелоБанк ВР</title>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { background: #0f1115; color: #f5f6fa; margin: 0; padding: 14px 14px 80px 14px; display: flex; justify-content: center; }
@@ -48,10 +48,10 @@
 
   <!-- ЭКРАН ВХОДА -->
   <div id="loginScreen" class="card">
-    <div class="logo">🚲 ВелоБанк РФ</div>
+    <div class="logo">🚲 ВелоБанк ВР</div>
     <label>Выберите клиента</label>
     <select id="userSelect">
-      <option value="Влад">👑 Влад (Председатель ЦБ)</option>
+      <option value="Влад">Влад</option>
       <option value="Вячеслав">Вячеслав</option>
       <option value="Дмитрий">Дмитрий</option>
       <option value="Савелий">Савелий</option>
@@ -79,7 +79,7 @@
         </div>
         <div style="text-align: center; color: #8c96a6; font-size: 13px; margin-top: 8px;">Текущий счет</div>
         <div class="balance-val" id="myBalance">0 ВР</div>
-        <div id="frozenBanner" class="frozen-badge">⛔ СЧЕТ АРЕСТОВАН ПО 115-ФЗ (ЦБ РФ)</div>
+        <div id="frozenBanner" class="frozen-badge">⛔ СЧЕТ АРЕСТОВАН ПО 115-ФЗ (ЦБ ВР)</div>
 
         <div class="mini-stats">
           <div class="stat-box">
@@ -160,10 +160,10 @@
       </div>
     </div>
 
-    <!-- ВКЛАДКА 4: ЦБ РФ (ТОЛЬКО ДЛЯ ВЛАДА) -->
+    <!-- ВКЛАДКА 4: ЦБ ВР (ТОЛЬКО ДЛЯ ВЛАДА) -->
     <div id="tabAdmin" class="hidden">
       <div class="card" style="border-color: #f1c40f;">
-        <h3 style="color: #f1c40f;">🏛 Центральный Банк РФ</h3>
+        <h3 style="color: #f1c40f;">🏛 Центральный Банк ВР</h3>
         <div class="mini-stats" style="margin-bottom: 12px;">
           <div class="stat-box">
             <div class="stat-label">Казна государства</div>
@@ -222,7 +222,7 @@
         <button class="nav-btn active" id="navHome" onclick="switchTab('Home')">💳 Главная</button>
         <button class="nav-btn" id="navProducts" onclick="switchTab('Products')">💼 Продукты</button>
         <button class="nav-btn" id="navHistory" onclick="switchTab('History')">📜 История</button>
-        <button class="nav-btn hidden" id="navAdmin" onclick="switchTab('Admin')">👑 ЦБ РФ</button>
+        <button class="nav-btn hidden" id="navAdmin" onclick="switchTab('Admin')">👑 ЦБ ВР</button>
       </div>
     </div>
 
@@ -241,7 +241,7 @@
       keyRate: 21,
       taxRate: 13,
       treasury: START_TREASURY,
-      lastNews: "ЦБ РФ: Ключевая ставка 21%, налог на переводы 13%."
+      lastNews: "ЦБ ВР: Ключевая ставка 21%, налог на переводы 13%."
     },
     players: {
       "Влад": { balance: START_BALANCE, deposit: 0, credit: 0, pin: "7777", frozen: false, isAdmin: true },
@@ -254,7 +254,7 @@
     },
     creditRequests: [],
     history: [
-      { time: "Старт", text: "🏛 Экономическая система ВелоБанк РФ запущена.", actors: ["ALL"] }
+      { time: "Старт", text: "🏛 Экономическая система ВелоБанк ВР запущена.", actors: ["ALL"] }
     ]
   };
 
@@ -459,7 +459,7 @@
     if (!confirm(`Сбросить ПИН-код игрока ${target} на стандартный (1111)?`)) return;
     dbData.players[target].pin = "1111";
     alert(`ПИН-код игрока ${target} сброшен на 1111.`);
-    await pushAction(`🔑 ЦБ РФ сбросил ПИН-код игрока ${target} на 1111`, [target]);
+    await pushAction(`🔑 ЦБ ВР сбросил ПИН-код игрока ${target} на 1111`, [target]);
   }
 
   async function sendMoney() {
@@ -590,7 +590,7 @@
 
     dbData.settings.keyRate = keyRate;
     dbData.settings.taxRate = taxRate;
-    const news = `ЦБ РФ установил ключевую ставку ${keyRate}%, налог на переводы — ${taxRate}%.`;
+    const news = `ЦБ ВР установил ключевую ставку ${keyRate}%, налог на переводы — ${taxRate}%.`;
     dbData.settings.lastNews = news;
     await pushAction(`📢 ${news}`, ["ALL"]);
   }
@@ -643,7 +643,7 @@
     const target = document.getElementById('adminTarget').value;
     dbData.players[target].frozen = !dbData.players[target].frozen;
     const status = dbData.players[target].frozen ? 'наложил арест (115-ФЗ) на' : 'снял арест со';
-    await pushAction(`⛔ ЦБ РФ ${status} счета игрока ${target}`, [target]);
+    await pushAction(`⛔ ЦБ ВР ${status} счета игрока ${target}`, [target]);
   }
 
   async function resetGame() {
